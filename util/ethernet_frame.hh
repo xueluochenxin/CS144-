@@ -8,7 +8,7 @@
 struct EthernetFrame
 {
   EthernetHeader header {};
-  std::vector<std::string> payload {};
+  std::vector<Ref<std::string>> payload {};
 
   void parse( Parser& parser )
   {

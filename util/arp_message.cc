@@ -1,7 +1,6 @@
 #include "arp_message.hh"
 
 #include <arpa/inet.h>
-#include <iomanip>
 #include <sstream>
 
 using namespace std;

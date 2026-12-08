@@ -57,17 +57,12 @@ public:
     time_of_last_receipt_ = cumulative_time_;
 
     // If SenderMessage occupies a sequence number, make sure to reply.
-    need_send_ |= ( msg.sender.sequence_length() > 0 );
+    need_send_ |= ( msg.sender->sequence_length() > 0 );
 
     // If SenderMessage is a "keep-alive" (with intentionally invalid seqno), make sure to reply.
     // (N.B. orthodox TCP rules require a reply on any unacceptable segment.)
     const auto our_ackno = receiver_.send().ackno;
-    need_send_ |= ( our_ackno.has_value() and msg.sender.seqno + 1 == our_ackno.value() );
-
-    // Did the inbound stream finish before the outbound stream? If so, no need to linger after streams finish.
-    if ( receiver_.writer().is_closed() and not sender_.reader().is_finished() ) {
-      linger_after_streams_finish_ = false;
-    }
+    need_send_ |= ( our_ackno.has_value() and msg.sender->seqno + 1 == our_ackno.value() );
 
     // Give incoming TCPSenderMessage to receiver.
     receiver_.receive( std::move( msg.sender ) );
@@ -79,6 +74,11 @@ public:
     push( transmit );
     if ( need_send_ ) {
       send( sender_.make_empty_message(), transmit );
+    }
+
+    // Did the inbound stream finish before the outbound stream? If so, no need to linger after streams finish.
+    if ( receiver_.writer().is_closed() and not std::as_const( sender_ ).reader().is_finished() ) {
+      linger_after_streams_finish_ = false;
     }
   }
 
@@ -95,8 +95,7 @@ private:
 
   void send( const TCPSenderMessage& sender_message, const TransmitFunction& transmit )
   {
-    TCPMessage msg { sender_message, receiver_.send() };
-    transmit( std::move( msg ) );
+    transmit( { .sender = borrow( sender_message ), .receiver = receiver_.send() } );
     need_send_ = false;
   }
 

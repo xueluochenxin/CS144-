@@ -1,29 +1,20 @@
-#include "tcp_minnow_socket.hh"
+#include "debug.hh"
+#include "socket.hh"
 
 #include <cstdlib>
 #include <iostream>
 #include <span>
 #include <string>
-#include <string_view>
 
 using namespace std;
 
+namespace {
 void get_URL( const string& host, const string& path )
 {
-  CS144TCPSocket sock {};
-  sock.connect( Address( host, "http" ) );
-
-  sock.write( string_view( "GET " + path + " HTTP/1.1\r\n" ) );
-  sock.write( string_view( "Host: " + host + "\r\n" ) );
-  sock.write( string_view( "Connection: close\r\n\r\n" ) );
-
-  while ( not sock.eof() ) {
-    string buffer;
-    sock.read( buffer );
-    cout << buffer;
-  }
-  sock.wait_until_closed();
+  debug( "Function called: get_URL( \"{}\", \"{}\" )", host, path );
+  debug( "get_URL() function not yet implemented" );
 }
+} // namespace
 
 int main( int argc, char* argv[] )
 {
